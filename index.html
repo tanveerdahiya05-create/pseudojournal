@@ -472,18 +472,30 @@ html.uni-starry:not(.in-multi){--bone:#EEF0E2;--bone-2:rgba(238,240,226,.74);--b
 .atlas .arm{stroke:#d9a441;opacity:.85;filter:url(#atlasGlow)}
 .atlas .arm.minor{stroke:#a8823a;opacity:.6}
 .atlas .runes{display:none}
-/* psychedelic: violet and pink orbits */
-.uni-psychedelic .atlas .orb{stroke:#b98cff;opacity:.7}
-.uni-psychedelic .atlas .orbits .orb:nth-of-type(2){stroke:#ff8fd2}
-.uni-psychedelic .atlas .orb-run{stroke:#ffd6f2}
-.uni-psychedelic .atlas .arm{stroke:#c89bff}
-.uni-psychedelic .atlas .arm.minor{stroke:#ff9fd8;opacity:.55}
+/* psychedelic: pink and blue orbits */
+.uni-psychedelic .atlas .orb{stroke:#ff8fd2;opacity:.75}
+.uni-psychedelic .atlas .orbits .orb:nth-of-type(2){stroke:#7fb4ff}
+.uni-psychedelic .atlas .orb-run{stroke:#ffe0f4}
+.uni-psychedelic .atlas .arm{stroke:#8fb8ff}
+.uni-psychedelic .atlas .arm.minor{stroke:#ff9fd8;opacity:.6}
 .uni-psychedelic .atlas .sec.on{fill:#ff8fd2;stroke:#ff8fd2}
-/* gothic: no orbits, only a few bands of crimson runes, breathing in and out */
-.uni-gothic .atlas .orbits{display:none}
-.uni-gothic .atlas .arm{stroke:#7a1a14;opacity:.55;filter:none}
-.uni-gothic .atlas .arm.minor{stroke:#4a0f0c}
+/* gothic: red orbits, and a few bands of crimson runes breathing in and out */
+.uni-gothic .atlas .orb{stroke:#e8302a;opacity:.7}
+.uni-gothic .atlas .orb-run{stroke:#ffb4a4}
+.uni-gothic .atlas .arm{stroke:#c8261e;opacity:.75}
+.uni-gothic .atlas .arm.minor{stroke:#8a1712;opacity:.6}
+.uni-gothic .atlas .sec.on{fill:#e8302a;stroke:#e8302a}
 .uni-gothic .atlas .runes{display:inline}
+/* fireflies: greenish blue */
+.uni-firefly .atlas .orb{stroke:#3fe2c6;opacity:.7}
+.uni-firefly .atlas .orb-run{stroke:#d4fff4}
+.uni-firefly .atlas .arm{stroke:#3fd6c8}
+.uni-firefly .atlas .arm.minor{stroke:#2aa79c;opacity:.6}
+.uni-firefly .atlas .sec.on{fill:#3fe2c6;stroke:#3fe2c6}
+/* negative: the page is inverted, so white here shows as black */
+html.neg .atlas .orb,html.neg .atlas .arm,html.neg .atlas .arm.minor{stroke:#fff;opacity:.8}
+html.neg .atlas .orb-run{stroke:#fff}
+html.neg .atlas .sec.on{fill:#fff;stroke:#fff}
 .atlas .rune{fill:none;stroke:#ff5a46;stroke-width:.85;stroke-linecap:square;stroke-linejoin:miter}
 .atlas .rune-edge{fill:none;stroke:#c2241b;stroke-width:.6;opacity:.6}
 .atlas .rune-band{opacity:0;filter:url(#runeGlow);animation:runeBreath 21s ease-in-out infinite}
@@ -5135,12 +5147,12 @@ const nebulaMat = new THREE.ShaderMaterial({
         float near = uNear, lat = dot(d, N), ang = acos(clamp(dot(d, S), -1.0, 1.0));
         vec2 pp = vec2(dot(d, A), lat);
         // the band: a dark river of dust with crimson clouds glowing along it, brightest toward the storm
-        float wid = 0.2 + 0.08*fbm(d*2.6 + 2.0, 3) + near*0.08;
+        float wid = 0.3 + 0.1*fbm(d*2.6 + 2.0, 3) + near*0.12;
         float band = exp(-lat*lat/(wid*wid));
         vec3 bq = d*2.2 + N*lat*5.5 + vec3(uTime*0.004, 0.0, uTime*0.003);
         vec3 bw = bq + vec3(fbm(bq*0.9 + 3.0, 3), fbm(bq*0.9 + 8.0, 3), fbm(bq*0.9 + 1.0, 3))*1.2;
         float cr = smoothstep(0.34, 0.68, fbm(bw, uOct)), dk = smoothstep(0.4, 0.64, fbm(bw*1.7 + 5.0, uOct));
-        float cellR = 0.3 + 0.32*near;                                   // the storm's reach grows as it approaches
+        float cellR = 0.48 + 0.42*near;                                   // the storm's reach grows as it approaches
         float halo = exp(-ang*ang/(cellR*cellR*(1.1 + 1.3*near)));
         float lightUp = 0.45 + halo*(0.7 + 1.2*near);                    // the surroundings catch more of its light as it nears
         float ext = clamp(0.7*dk*band + 0.25*band, 0.0, 0.95);
@@ -5153,12 +5165,12 @@ const nebulaMat = new THREE.ShaderMaterial({
         float cloud = smoothstep(0.4, 0.66, dens)*cell*0.92;
         float under = clamp((dens - dUp)*4.0 + 0.4, 0.0, 1.0);
         vec2 fp = uFlashP*0.55;
-        float fl = uBolt*exp(-dot(lp - fp, lp - fp)*3.2);                 // lightning blooms only inside the storm
+        float fl = uBolt*exp(-dot(lp - fp, lp - fp)*2.2)*1.5;                 // lightning blooms only inside the storm
         // a real stroke: one jagged channel falling through the flash, with a fork, thin and brief
         float sd = uFlashP.x*17.0 + uFlashP.y*5.0, ty = (fp.y + 0.5 - lp.y);
         float px = fp.x + (fbm(vec3(lp.y*5.0, sd, 0.0), 3) - 0.44)*0.5 + (vnoise(vec3(lp.y*34.0, sd, 1.0)) - 0.5)*0.05;
         float px2 = px + max(0.0, fp.y + 0.1 - lp.y)*(0.7 + 0.4*uFlashP.y) + (vnoise(vec3(lp.y*30.0, sd, 3.0)) - 0.5)*0.04;
-        float wB = 0.0035/cellR, dx = abs(lp.x - px), dx2 = abs(lp.x - px2);
+        float wB = 0.0055/cellR, dx = abs(lp.x - px), dx2 = abs(lp.x - px2);
         float span = smoothstep(0.0, 0.08, ty)*smoothstep(1.05, 0.75, ty), span2 = smoothstep(0.4, 0.5, ty)*smoothstep(0.95, 0.7, ty);
         float bolt = (exp(-dx*dx/(wB*wB))*span + 0.6*exp(-dx2*dx2/(wB*wB*0.6))*span2 + 0.18*exp(-dx*dx/(wB*wB*30.0))*span)*uBolt;
         vec3 smokeC = vec3(0.022, 0.008, 0.01);
@@ -5167,7 +5179,7 @@ const nebulaMat = new THREE.ShaderMaterial({
         bandC *= 1.0 - dk*band*0.85;
         bandC += vec3(0.6, 0.05, 0.035)*halo*(0.18 + 0.55*near) + vec3(1.0, 0.3, 0.2)*halo*halo*near*0.15;
         vec3 lit = mix(smokeC, vec3(0.9, 0.07, 0.04), under*under*0.75*(0.5 + 0.7*near)) + vec3(0.95, 0.7, 0.7)*fl*(0.35 + under)*0.9;
-        storm = mix(bandC, lit, cloud) + vec3(1.0, 0.88, 0.92)*bolt*1.3;
+        storm = mix(bandC, lit, cloud) + vec3(1.0, 0.88, 0.92)*bolt*2.2;
         // fissures in space-time: thin seams of red chaos energy, sparse, gathering near the storm
         if(uFisS > 0.001){            // cracks in space-time, fixed in the sky, each spreading slowly from where it started
           float fm = 0.0;
@@ -5592,11 +5604,7 @@ function instabilityClick(){
   shockAtLocal(BH_LOCAL); addImpulse(BH_LOCAL, 0.18 + 0.22*s);
   if(!negOn) spawnDebris(BH_LOCAL, Math.round(8 + 14*s), 0.45 + 0.4*s);
   if(G.onInstability) G.onInstability(instab, negOn);
-  if(instab >= INSTAB_MAX){
-    if(negOn) startCollapse(false);
-    else if(styleW(3) > 0.5){ instab = 0; shockAtLocal(BH_LOCAL); addImpulse(BH_LOCAL, 0.5); }   // the gothic heart only shudders: no rift there
-    else startRift();
-  }
+  if(instab >= INSTAB_MAX) startRift();   // every universe: the heart collapses into a black hole and tears through to the multiverse
 }
 // five hits on the heart no longer flip the universe: they tear it open, and you fall through into the multiverse
 const rift = { on:false, t:0, jumped:false, a:0, x:0.5, y:0.5 };
@@ -5669,7 +5677,8 @@ function updateSeq(dt, time, bhW){
     giant.position.x += (rand() - .5)*s*5; giant.position.y += (rand() - .5)*s*3; giant.position.z += (rand() - .5)*s*5;
     giantMat.uniforms.uA.value *= 1 + s*(0.45*Math.sin(time*23) + 0.3*(rand() - .5));
   }
-  gLens = s*(negOn ? 0 : 0.75);
+  const sR = rift.on && !rift.jumped ? 1 : s;
+  gLens = sR*(negOn ? 0 : 0.9); G._instabS = sR;
   { let ps = negOn ? 0 : s*0.32;
     if(seq.active && seq.toNeg){ const tt = seq.t; ps = tt < 1.95 ? 0.35 + 0.65*smooth(0.0, 1.9, tt) : Math.max(0, 1 - smooth(1.95, 4.5, tt)); }
     pullSeq += (ps - pullSeq)*(1 - Math.exp(-dt*3)); }
@@ -5867,6 +5876,10 @@ function updateUFO(dt, time){
 // ══════════════════ POST: HDR → bloom → warp blur / aberration / tone map / grain ══════════════════
 const rtOpts = { minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, format:THREE.RGBAFormat, type: canHalf ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer:true, stencilBuffer:false };
 const rtMain = new THREE.WebGLRenderTarget(4, 4, rtOpts);
+// what sits between the camera and a black hole is drawn on its own, so the hole bends only the light from behind it
+const canDT = renderer.capabilities.isWebGL2 || !!renderer.extensions.get('WEBGL_depth_texture');
+const rtFront = new THREE.WebGLRenderTarget(4, 4, rtOpts);
+if(canDT){ rtFront.depthTexture = new THREE.DepthTexture(4, 4); rtFront.depthTexture.type = THREE.UnsignedIntType; }
 const rtA = new THREE.WebGLRenderTarget(4, 4, Object.assign({}, rtOpts, { depthBuffer:false }));
 const rtB = new THREE.WebGLRenderTarget(4, 4, Object.assign({}, rtOpts, { depthBuffer:false }));
 const tmpV2 = new THREE.Vector2();
@@ -5885,9 +5898,9 @@ const pBlur = pass(`varying vec2 vUv; uniform sampler2D tIn; uniform vec2 uDir; 
   gl_FragColor = vec4(c, 1.0); }`, { tIn:{value:null}, uDir:{value:new THREE.Vector2()} });
 const pFinal = pass(`
   precision highp float; varying vec2 vUv;
-  uniform sampler2D tMain, tBloom; uniform float uWarp, uTime, uBloom, uAspect, uExpo, uFade; uniform vec2 uCenter;
+  uniform sampler2D tMain, tBloom, tFront, tFrontD; uniform float uFront; uniform float uWarp, uTime, uBloom, uAspect, uExpo, uFade; uniform vec2 uCenter;
   uniform vec2 uHomeC; uniform float uHomeR, uHome, uWall, uStyleA, uStyleB, uStyleK, uNegIn; uniform vec2 uPx; uniform vec4 uW; uniform float uPsy, uBoltG, uRays; uniform vec2 uCoreS;
-  uniform vec2 uBHc, uGBc, uRiftC; uniform float uGB, uGBr, uFis, uRift, uRiftA, uSplit, uSnapK; uniform sampler2D tSnap; uniform float uFlashCol; uniform float uBHr, uBH, uFlashS, uGW, uGWt, uQuake, uGL, uGLr; uniform vec2 uGWc;
+  uniform vec2 uBHc, uGBc, uRiftC; uniform vec3 uGBh, uGBw, uGBk; uniform float uGB, uGBr, uFis, uRift, uRiftA, uSplit, uSnapK; uniform sampler2D tSnap; uniform float uFlashCol; uniform float uBHr, uBH, uFlashS, uGW, uGWt, uQuake, uGL, uGLr; uniform vec2 uGWc;
   vec2 lensUV(vec2 uv){
     if(uGL > 0.001){
       vec2 d = (uv - uGWc)*vec2(uAspect, 1.0); float r = length(d) + 1e-5;
@@ -6183,6 +6196,8 @@ const pFinal = pass(`
     } else if(uHome > 0.001){
       col = vec3(texture2D(tMain, lensUV(bubUV(uv0, 1.0))).r, texture2D(tMain, lensUV(bubUV(uv0, 0.0))).g, texture2D(tMain, lensUV(bubUV(uv0, -1.0))).b);
     } else col = texture2D(tMain, lensUV(uv0)).rgb;
+    float occF = 0.0; vec3 frC = vec3(0.0);
+    if(uFront > 0.5){ frC = texture2D(tFront, uv0).rgb; occF = 1.0 - step(0.99999, texture2D(tFrontD, uv0).r); col = col*(1.0 - occF) + frC; }   // the near side, unbent
     vec3 bl = texture2D(tBloom, lensUV(bubUV(uv0, 0.0))).rgb;
     col += bl*uBloom;
     col = 1.0 - exp(-col*uExpo);
@@ -6196,12 +6211,14 @@ const pFinal = pass(`
     if(uQuake > 0.001) col *= 1.0 - uQuake*0.09*step(0.62, h(vec2(floor(uTime*22.0), 3.7)));
     vec2 v = dir*vec2(uAspect, 1.0);
     col *= mix(1.0, smoothstep(1.25, 0.25, length(v)), 0.55*(1.0 - uBH*0.7));
+    vec3 preBH = col;
     if(uBH > 0.001){                    // the negative heart, drawn pre-inverted: the page's CSS negative turns it right way round
       col = 1.0 - bhLayer(1.0 - col, uv0, uBHc, uBHr, smoothstep(0.0, 0.45, uBH), vec3(0.88, 0.95, 1.0), vec3(0.35, 0.62, 1.0), vec3(0.08, 0.12, 0.45));
     }
     if(uGB > 0.001){                    // the gothic heart: a crimson-gold furnace around the dark
-      col = bhLayer(col, uv0, uGBc, uGBr, uGB, vec3(1.0, 0.78, 0.5), vec3(0.95, 0.2, 0.06), vec3(0.32, 0.02, 0.03));
+      col = bhLayer(col, uv0, uGBc, uGBr, uGB, uGBh, uGBw, uGBk);
     }
+    if(uFront > 0.5){ float fl = 1.0 - exp(-dot(frC, vec3(0.3, 0.5, 0.2))*uExpo*2.5); col = mix(col, preBH, clamp(occF + 0.4*fl, 0.0, 1.0)); }   // and the hole's own glow stays behind it too
     if(uRift > 0.001){                   // the fracture: thin violet-white seams, dark gaps with far stars, the view dimming as it gives way
       float sepA = smoothstep(0.45, 1.0, uRift);
       vec2 sp = vUv*vec2(uAspect, 1.0)*140.0; float sh = h(floor(sp));
@@ -6251,7 +6268,7 @@ const pFinal = pass(`
       col += (h(vUv*1024.0 + fract(uTime)*91.0) - 0.5)*0.022*smoothstep(0.015, 0.12, lm); }
     if(uNegIn > 0.5) col = mix(col, 1.0 - col, hm);
     gl_FragColor = vec4(max(col,0.0)*uFade, 1.0);
-  }`, { uCoreS:{value:new THREE.Vector2(0.5,0.5)}, uPx:{value:new THREE.Vector2(0.001,0.001)}, uW:{value:new THREE.Vector4(0,0,0,0)}, uPsy:{value:0}, uBoltG:{value:0}, uRays:{value:0}, uHomeC:{value:new THREE.Vector2(.5,.5)}, uHomeR:{value:0.1}, uHome:{value:0}, uWall:{value:0}, uStyleA:{value:0}, uStyleB:{value:0}, uStyleK:{value:1}, uNegIn:{value:0}, uFlashCol:{value:1}, uGL:{value:0}, uGLr:{value:0.05}, uGW:{value:0}, uGWt:{value:0}, uQuake:{value:0}, uGWc:{value:new THREE.Vector2(.5,.5)}, uFlashS:{value:0}, uBHc:{value:new THREE.Vector2(.5,.5)}, uBHr:{value:0.05}, uBH:{value:0}, uGBc:{value:new THREE.Vector2(.5,.5)}, uGBr:{value:0.02}, uGB:{value:0}, uFis:{value:0}, uRift:{value:0}, uRiftA:{value:0}, uRiftC:{value:new THREE.Vector2(.5,.5)}, uSplit:{value:0}, uSnapK:{value:0}, tSnap:{value:rtSnap.texture}, tMain:{value:rtMain.texture}, tBloom:{value:rtA.texture}, uWarp:{value:0}, uTime:{value:0}, uBloom:{value:BLOOM?0.9:0}, uAspect:{value:1}, uCenter:{value:new THREE.Vector2(.5,.5)}, uExpo:{value:1.15}, uFade:{value:1} });
+  }`, { tFront:{value:rtFront.texture}, tFrontD:{value:canDT ? rtFront.depthTexture : null}, uFront:{value:0}, uCoreS:{value:new THREE.Vector2(0.5,0.5)}, uPx:{value:new THREE.Vector2(0.001,0.001)}, uW:{value:new THREE.Vector4(0,0,0,0)}, uPsy:{value:0}, uBoltG:{value:0}, uRays:{value:0}, uHomeC:{value:new THREE.Vector2(.5,.5)}, uHomeR:{value:0.1}, uHome:{value:0}, uWall:{value:0}, uStyleA:{value:0}, uStyleB:{value:0}, uStyleK:{value:1}, uNegIn:{value:0}, uFlashCol:{value:1}, uGL:{value:0}, uGLr:{value:0.05}, uGW:{value:0}, uGWt:{value:0}, uQuake:{value:0}, uGWc:{value:new THREE.Vector2(.5,.5)}, uFlashS:{value:0}, uBHc:{value:new THREE.Vector2(.5,.5)}, uBHr:{value:0.05}, uBH:{value:0}, uGBc:{value:new THREE.Vector2(.5,.5)}, uGBr:{value:0.02}, uGBh:{value:new THREE.Vector3(1.0, 0.78, 0.5)}, uGBw:{value:new THREE.Vector3(0.95, 0.2, 0.06)}, uGBk:{value:new THREE.Vector3(0.32, 0.02, 0.03)}, uGB:{value:0}, uFis:{value:0}, uRift:{value:0}, uRiftA:{value:0}, uRiftC:{value:new THREE.Vector2(.5,.5)}, uSplit:{value:0}, uSnapK:{value:0}, tSnap:{value:rtSnap.texture}, tMain:{value:rtMain.texture}, tBloom:{value:rtA.texture}, uWarp:{value:0}, uTime:{value:0}, uBloom:{value:BLOOM?0.9:0}, uAspect:{value:1}, uCenter:{value:new THREE.Vector2(.5,.5)}, uExpo:{value:1.15}, uFade:{value:1} });
 
 // ══════════════════ CAMERA POSES ══════════════════
 const UP = new THREE.Vector3(0,1,0);
@@ -6343,7 +6360,7 @@ function applySize(){
   const pr = BASE_PR*quality;
   renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
   const bw = Math.floor(W*pr), bh = Math.floor(H*pr);
-  rtMain.setSize(bw, bh); rtA.setSize(Math.max(1,bw>>2), Math.max(1,bh>>2)); rtB.setSize(Math.max(1,bw>>2), Math.max(1,bh>>2));
+  rtMain.setSize(bw, bh); rtFront.setSize(bw, bh); rtA.setSize(Math.max(1,bw>>2), Math.max(1,bh>>2)); rtB.setSize(Math.max(1,bw>>2), Math.max(1,bh>>2));
   pBright.m.uniforms.uTexel.value.set(1/bw, 1/bh); pFinal.m.uniforms.uPx.value.set(1/bw, 1/bh); if(G._motesMat) G._motesMat.uniforms.uPR.value = pr;
   skyStars.material.uniforms.uPR.value = pr; skyStars.userData.glow.uniforms.uPR.value = pr;
   galUniforms.uMinPx.value = 1.2*pr; galUniforms.uMaxPx.value = Math.min(PT_MAX, 6.5*pr);
@@ -6952,15 +6969,27 @@ const beingMat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, 
   fragmentShader:`varying vec3 vC; void main(){ vec2 c = gl_PointCoord*2.0 - 1.0; float r2 = dot(c, c); if(r2 > 1.0) discard; gl_FragColor = vec4(vC*exp(-r2*3.0), 1.0); }` });
 const being = new THREE.Points(beingGeo, beingMat); being.frustumCulled = false; being.renderOrder = -70; being.visible = false; scene.add(being); G._being = being;
 // the chart: orbits, ticks, spokes and readable labels, in thin gold, turning with the galaxy
-const chartMat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, depthTest:true, ...ADD, uniforms:{ uW:{value:0} },
-  vertexShader:`attribute float aA; varying float vA; void main(){ vA = aA; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`,
-  fragmentShader:`uniform float uW; varying float vA; void main(){ gl_FragColor = vec4(vec3(1.0, 0.76, 0.36)*vA*uW, 1.0); }` });
+const chartMat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, depthTest:true, ...ADD, uniforms:{ uW:{value:0}, uTime:{value:0}, uSharp:{value:1}, uLift:{value:0}, uC1:{value:new THREE.Color(1,0.42,0.78)}, uC2:{value:new THREE.Color(0.42,0.66,1)} },
+  vertexShader:`attribute float aA; varying float vA, vR, vAng; void main(){ vA = aA; vR = length(position); vAng = atan(position.z, position.x); gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`,
+  // orbits barely there, until a long band of light runs round them; each ring has its own direction and pace
+  fragmentShader:`uniform float uW, uTime, uSharp, uLift; uniform vec3 uC1, uC2; varying float vA, vR, vAng;
+    void main(){ float hs = fract(sin(floor(vR*0.45) + 1.7)*43758.5453);
+      float dir = hs > 0.5 ? 1.0 : -1.0, sp = 0.1 + 0.16*fract(hs*7.13);
+      float ph = vAng*dir - uTime*sp + hs*6.2832;
+      float b1 = pow(0.5 + 0.5*cos(ph), 5.0), b2 = pow(0.5 + 0.5*cos(ph*2.0 + 1.7 + uTime*0.05), 10.0)*0.35;
+      vec3 c = mix(uC1, uC2, step(0.5, fract(hs*3.7)));
+      float old = 0.07 + 6.8*b1 + 2.6*b2;
+      // original and psychedelic: the ring is all but invisible; a short light runs along it and leaves a tail that fades back to nothing
+      float m = mod(ph, 6.2832), head = exp(-m*28.0), tail = exp(-(6.2832 - m)*2.2);
+      float m2 = mod(ph*1.0 + 3.1 + hs*2.0, 6.2832), head2 = exp(-m2*28.0)*0.5, tail2 = exp(-(6.2832 - m2)*3.0)*0.5;
+      float sharp = 0.012 + 0.05*uLift + (4.0 + 1.2*uLift)*max(head, tail*(0.85 + 0.15*uLift)) + 3.0*max(head2, tail2*0.85);
+      gl_FragColor = vec4(c*vA*uW*mix(old, sharp, uSharp), 1.0); }` });
 const chart = new THREE.Group(); chart.visible = false; gal.add(chart);
 {
   const P = [], A = [], seg = (a, b, al) => { P.push(a.x, a.y, a.z, b.x, b.y, b.z); A.push(al, al); };
   const V = (r, th, y) => new THREE.Vector3(Math.cos(th)*r, y || 0, Math.sin(th)*r);
   const rings = [150, Math.hypot(F.ink.x, F.ink.z), Math.hypot(F.home.x, F.home.z), Math.hypot(F.work.x, F.work.z), Math.hypot(F.pulsar.x, F.pulsar.z), GR*1.06];
-  rings.forEach((r, ri) => { const n = 320; for(let i=0;i<n;i++){ if(ri < rings.length - 1 && (i % 8) > 5) continue; seg(V(r, i/n*6.2832), V(r, (i + 1)/n*6.2832), ri === rings.length - 1 ? 0.2 : 0.12); } });
+  rings.forEach((r, ri) => { const n = 320; for(let i=0;i<n;i++){ seg(V(r, i/n*6.2832), V(r, (i + 1)/n*6.2832), ri === rings.length - 1 ? 0.2 : 0.12); } });
   const Ro = GR*1.06;
   for(let i=0;i<360;i+=2){ const th = i*D2R, l = i % 30 === 0 ? 46 : i % 10 === 0 ? 24 : 10; seg(V(Ro, th), V(Ro + l, th), i % 30 === 0 ? 0.3 : 0.16); }
   for(let i=0;i<12;i++){ const th = i*30*D2R; for(let k=0;k<24;k++){ if(k % 2) continue; seg(V(160 + k*(Ro - 160)/24, th), V(160 + (k + 1)*(Ro - 160)/24, th), 0.07); } }
@@ -6973,7 +7002,7 @@ const chart = new THREE.Group(); chart.visible = false; gal.add(chart);
   const lines = new THREE.LineSegments(g, chartMat); lines.frustumCulled = false; lines.renderOrder = 4; chart.add(lines);
   const labels = [];
   const mk = (text, pos, h) => { const c = document.createElement('canvas'); const tex = new THREE.CanvasTexture(c);
-    const sm = new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false, depthTest:false, blending:THREE.AdditiveBlending, sizeAttenuation:false, color:0xffd28a, opacity:0 });
+    const sm = new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false, depthTest:false, blending:THREE.AdditiveBlending, sizeAttenuation:false, color:0xf2d6ff, opacity:0 });
     const sp = new THREE.Sprite(sm); sp.position.copy(pos); sp.renderOrder = 4; chart.add(sp); labels.push({ sp, c, tex, text, h }); };
   for(let i=0;i<12;i++) mk((i*30) + '°', V(Ro + 80, i*30*D2R), 0.022);
   const RN = ['i','ii','iii','iv','v','vi']; rings.forEach((r, i) => mk(RN[i], V(r, -0.06), 0.018));
@@ -6984,9 +7013,9 @@ const chart = new THREE.Group(); chart.visible = false; gal.add(chart);
     x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText(L.text, 10, (fs + 20)/2); L.tex.needsUpdate = true; L.sp.scale.set(L.h*w/(fs + 20), L.h, 1); });
   draw(); if(document.fonts) document.fonts.ready.then(draw);
   G._chartLabels = labels;
-  const dotMat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, depthTest:true, ...ADD, uniforms:{ uW:chartMat.uniforms.uW, uPR:{value:1} },
+  const dotMat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, depthTest:true, ...ADD, uniforms:{ uW:chartMat.uniforms.uW, uPR:{value:1}, uC1:chartMat.uniforms.uC1 },
     vertexShader:`uniform float uPR; void main(){ gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); gl_PointSize = 4.0*uPR; }`,
-    fragmentShader:`uniform float uW; void main(){ vec2 c = gl_PointCoord*2.0 - 1.0; float r2 = dot(c, c); if(r2 > 1.0) discard; gl_FragColor = vec4(vec3(1.0, 0.82, 0.45)*exp(-r2*2.5)*uW*0.8, 1.0); }` });
+    fragmentShader:`uniform float uW; uniform vec3 uC1; void main(){ vec2 c = gl_PointCoord*2.0 - 1.0; float r2 = dot(c, c); if(r2 > 1.0) discard; gl_FragColor = vec4(mix(uC1, vec3(1.0), 0.45)*exp(-r2*2.5)*uW*1.0, 1.0); }` });
   G._dotMat = dotMat; G._orbits = [];
   const ring = (center, r, tilt, yaw, speed, al, marks) => {
     const base = new THREE.Group(); base.position.copy(center); base.rotation.set(tilt, yaw, 0); chart.add(base);
@@ -6998,13 +7027,61 @@ const chart = new THREE.Group(); chart.visible = false; gal.add(chart);
     const ln = new THREE.LineSegments(g, chartMat); ln.frustumCulled = false; ln.renderOrder = 4; spin.add(ln);
     const D = []; for(let k=0;k<marks;k++){ const a = k/marks*6.2832 + rand(); D.push(Math.cos(a)*r, 0, Math.sin(a)*r); }
     const dg = new THREE.BufferGeometry(); attr(dg, 'position', D, 3); const dots = new THREE.Points(dg, dotMat); dots.frustumCulled = false; dots.renderOrder = 4; spin.add(dots);
-    G._orbits.push({ spin, speed });
+    G._orbits.push({ spin, speed, base, minor:!!ring._n[center.x + ',' + center.z] }); ring._n[center.x + ',' + center.z] = 1;
   };
+  ring._n = {};
   const hw = F.home.clone(), pw = F.pulsar.clone(), ww = F.work.clone(), iw = F.ink.clone();
   ring(hw, 13.6, 0.12, 0.3, 0.18, 0.16, 2); ring(hw, 18.6, -0.08, 1.2, 0.11, 0.14, 2); ring(hw, 27, 0.2, 2.0, -0.07, 0.1, 3); ring(hw, 40, -0.15, 0.7, 0.04, 0.08, 3);
   ring(pw, 18, 0.5, 0.0, 0.3, 0.14, 2); ring(pw, 34, -0.3, 1.0, -0.15, 0.1, 3); ring(pw, 56, 0.2, 2.0, 0.08, 0.07, 3);
   ring(ww, 24, 0.25, 0.5, 0.12, 0.12, 2); ring(ww, 46, -0.2, 1.7, -0.07, 0.09, 3); ring(ww, 78, 0.1, 0.2, 0.04, 0.07, 4);
   ring(iw, 30, 0.3, 0.9, -0.1, 0.1, 2); ring(iw, 60, -0.25, 2.4, 0.05, 0.07, 3);
+  // psychedelic: a faint mandala in the orbit plane, petals and rosettes, a slow pulse of light breathing outward through it
+  { const MP = [], P2 = (r, a) => [Math.cos(a)*r, 0, Math.sin(a)*r];
+    const seg3 = (p, q) => MP.push(p[0], p[1], p[2], q[0], q[1], q[2]);
+    const petal = (r0, r1, a, w, steps) => { let prevL = P2(r0, a - w), prevR = P2(r0, a + w);
+      for(let i=1;i<=steps;i++){ const t = i/steps, rr = r0 + (r1 - r0)*t, ww = w*Math.sin((1 - t)*Math.PI*0.5 + 0.0)*(1 - t*0.15), aw = w*(1 - t)*(1 + 0.6*Math.sin(t*Math.PI));
+        const L = P2(rr, a - aw), Rr = P2(rr, a + aw); seg3(prevL, L); seg3(prevR, Rr); prevL = L; prevR = Rr; } };
+    const circ = (cx, cz, r, n) => { for(let i=0;i<n;i++){ const a0 = i/n*6.2832, a1 = (i + 1)/n*6.2832; MP.push(cx + Math.cos(a0)*r, 0, cz + Math.sin(a0)*r, cx + Math.cos(a1)*r, 0, cz + Math.sin(a1)*r); } };
+    for(let i=0;i<16;i++) petal(170, 330, i/16*6.2832, 6.2832/32, 14);
+    for(let i=0;i<16;i++) petal(190, 290, (i + 0.5)/16*6.2832, 6.2832/52, 10);
+    for(let i=0;i<24;i++){ const a = i/24*6.2832; circ(Math.cos(a)*470, Math.sin(a)*470, 470*Math.sin(Math.PI/24)*1.6, 40); }
+    for(let i=0;i<12;i++){ petal(640, 900, i/12*6.2832, 6.2832/24, 18); petal(660, 840, i/12*6.2832, 6.2832/40, 14); }
+    for(let i=0;i<36;i++){ const a = i/36*6.2832; seg3(P2(930, a), P2(975, a + 6.2832/72)); seg3(P2(975, a + 6.2832/72), P2(930, a + 6.2832/36)); }
+    const mg = new THREE.BufferGeometry(); attr(mg, 'position', MP, 3);
+    const mm = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, depthTest:true, ...ADD, uniforms:{ uW:{value:0}, uTime:{value:0} },
+      vertexShader:`varying float vR; void main(){ vR = length(position.xz); gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`,
+      fragmentShader:`uniform float uW, uTime; varying float vR; void main(){
+        float pulse = pow(0.5 + 0.5*cos(vR*0.012 - uTime*0.35), 10.0);
+        vec3 c = mix(vec3(1.0, 0.5, 0.82), vec3(0.5, 0.7, 1.0), 0.5 + 0.5*sin(vR*0.006 + uTime*0.05));
+        gl_FragColor = vec4(c*uW*(0.045 + 0.28*pulse), 1.0); }` });
+    const ml = new THREE.LineSegments(mg, mm); ml.frustumCulled = false; ml.renderOrder = 4; chart.add(ml); G._mandala = ml; }
+  // gothic: a few bands of jagged ritual glyphs laid along some orbits, each breathing in and out on its own
+  { let sd = 11; const rr = () => (sd = (sd*16807) % 2147483647)/2147483647;
+    const RP = [], RA = [];
+    const band = (r, a0, span, id, tilt) => {
+      const q = tilt ? new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt[0], tilt[1], 0)) : null;
+      const n = Math.floor(span*r/52), gh = 22;
+      const put = (a, u, v) => { const p = new THREE.Vector3(Math.cos(a)*(r + v), 0, Math.sin(a)*(r + v)).add(new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)).multiplyScalar(u)); if(q) p.applyQuaternion(q); return p; };
+      const seg2 = (a, u0, v0, u1, v1) => { const p0 = put(a, u0, v0), p1 = put(a, u1, v1); RP.push(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z); RA.push(id, id); };
+      for(const off of [-gh*1.25, gh*1.25]) for(let i=0;i<n*3;i++){ const s0 = a0 + i/(n*3)*span, s1 = a0 + (i + 0.7)/(n*3)*span; const p0 = put(s0, 0, off), p1 = put(s1, 0, off); RP.push(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z); RA.push(id, id); }
+      for(let i=0;i<n;i++){ const a = a0 + (i + 0.5)/n*span; let x = (rr() - 0.5)*gh*0.4, y = -gh*0.8 + rr()*gh*0.3;
+        const k = 3 + Math.floor(rr()*3);
+        for(let j=0;j<k;j++){ const t = (Math.floor(rr()*8)*45 + (rr() - 0.5)*24)*D2R, l = gh*(0.35 + rr()*0.5);
+          const nx = Math.max(-gh*0.7, Math.min(gh*0.7, x + Math.cos(t)*l)), ny = Math.max(-gh, Math.min(gh, y + Math.sin(t)*l));
+          seg2(a, x, y, nx, ny); x = nx; y = ny; }
+        if(rr() < 0.5){ const cx = (rr() - 0.5)*gh*0.6, cy = (rr() - 0.5)*gh; seg2(a, cx - gh*0.25, cy + gh*0.2, cx + gh*0.25, cy - gh*0.25); } }
+    };
+    band(rings[2], 0.4, 0.9, 0, null); band(rings[4], 2.6, 0.7, 1, null); band(GR*0.82, 4.3, 0.8, 2, [0.42, 0.3]); band(rings[1], 5.2, 0.8, 3, null);
+    band(rings[3], 1.5, 0.8, 4, null); band(rings[5], 3.6, 0.6, 5, null); band(GR*0.82, 1.2, 0.7, 6, [-0.36, 1.9]); band(rings[2], 3.4, 0.6, 7, null);
+    band(rings[4], 5.6, 0.5, 8, null); band(rings[0], 2.0, 1.4, 9, null); band(rings[5], 0.9, 0.5, 10, null); band(rings[3], 4.5, 0.6, 11, null);
+    const rg = new THREE.BufferGeometry(); attr(rg, 'position', RP, 3); attr(rg, 'aB', RA, 1);
+    const runeMat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, depthTest:true, ...ADD, uniforms:{ uW:{value:0}, uTime:{value:0} },
+      vertexShader:`attribute float aB; varying float vB; void main(){ vB = aB; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }`,
+      fragmentShader:`uniform float uW, uTime; varying float vB; void main(){ float f = 0.5 + 0.5*sin(uTime*0.29 + vB*2.4); f = smoothstep(0.25, 1.0, f);
+        float flick = 0.85 + 0.15*sin(uTime*13.0 + vB*5.0);
+        gl_FragColor = vec4(vec3(1.0, 0.22, 0.12)*f*flick*uW*3.2, 1.0); }` });
+    const rl = new THREE.LineSegments(rg, runeMat); rl.frustumCulled = false; rl.renderOrder = 4; chart.add(rl);
+    G._runeMat = runeMat; }
   ring(new THREE.Vector3(0, 30, 0), 240, 0.18, 0.0, 0.025, 0.09, 4); ring(new THREE.Vector3(0, 30, 0), 360, -0.22, 1.1, -0.018, 0.08, 5);
   ring(new THREE.Vector3(0, 0, 0), GR*0.6, 0.62, 2.5, 0.01, 0.06, 6); ring(new THREE.Vector3(0, 0, 0), GR*0.95, -0.5, 0.9, -0.008, 0.06, 6);
 }
@@ -7132,16 +7209,24 @@ function updateDeity(dt, w){
 
 function updatePsy(dt, inW){
   const w = styleW(4)*inW;
-  being.visible = false; chart.visible = w > 0.01;
+  const wO = styleW(0)*(negOn ? 0 : 1)*inW, wG = styleW(3)*(negOn ? 0 : 1)*inW, wP = w*(negOn ? 0 : 1);   // no orbits in firefly, paper or negative
+  const cw = Math.min(1, wO + wG + wP), ct = Math.max(1e-4, wO + wG + wP);
+  being.visible = false; chart.visible = cw > 0.01;
+  { const u = chartMat.uniforms; u.uTime.value = T;
+    u.uC1.value.setRGB((1.0*wO + 1.0*wG + 1.0*wP)/ct, (0.72*wO + 0.12*wG + 0.42*wP)/ct, (0.32*wO + 0.08*wG + 0.78*wP)/ct);
+    u.uC2.value.setRGB((1.0*wO + 1.0*wG + 0.42*wP)/ct, (0.88*wO + 0.42*wG + 0.66*wP)/ct, (0.6*wO + 0.12*wG + 1.0*wP)/ct);
+    u.uSharp.value = (wO + wP)/ct; u.uLift.value = wP/ct;
+    G._mandala.material.uniforms.uW.value = wP; G._mandala.material.uniforms.uTime.value = T; G._mandala.rotation.y += dt*0.006; G._runeMat.uniforms.uW.value = wG; G._runeMat.uniforms.uTime.value = T;
+    const spare = wO > 0.5; for(const o of G._orbits) o.base.visible = !(spare && o.minor); }
   deity.visible = false;   // the deity was dropped   // the silhouette never read as a god, so it stays hidden
   beingMat.uniforms.uW.value = w; beingMat.uniforms.uTime.value = T; beingMat.uniforms.uPR.value = renderer.getPixelRatio(); beingMat.uniforms.uAsp.value = W/H;
   beingMat.uniforms.uOff.value.set(-(pointer.nx < 2 ? pointer.nx : 0)*0.015, -(pointer.ny < 2 ? pointer.ny : 0)*0.01);
-  chartMat.uniforms.uW.value = w;
+  chartMat.uniforms.uW.value = cw*(1 + 0.9*wG/ct);   // red reads darker than gold: lift it
   if(w > 0.01){ const v = gal.position.clone().project(camera), cs = pFinal.m.uniforms.uCoreS.value;
     const tx = v.z < 1 ? Math.min(1.3, Math.max(-0.3, v.x*0.5 + 0.5)) : 0.5, ty = v.z < 1 ? Math.min(1.3, Math.max(-0.3, v.y*0.5 + 0.5)) : 0.5;
     cs.x += (tx - cs.x)*Math.min(1, dt*1.5); cs.y += (ty - cs.y)*Math.min(1, dt*1.5); }
-  for(const L of G._chartLabels) L.sp.material.opacity = w*0.55;
-  if(w > 0.01){ for(const o of G._orbits) o.spin.rotation.y += o.speed*dt; G._dotMat.uniforms.uPR.value = renderer.getPixelRatio(); }
+  for(const L of G._chartLabels) L.sp.material.opacity = wP*0.55;
+  if(cw > 0.01){ for(const o of G._orbits) o.spin.rotation.y += o.speed*dt; G._dotMat.uniforms.uPR.value = renderer.getPixelRatio(); }
 }
 
 // ── gothic: ruined castles on floating rock, shards, dead stars, explosions, a storm
@@ -7334,20 +7419,20 @@ function updateGothic(dt, inW, P){
   // lightning in the storm: two quick strokes, never more than a few flashes a second
   let bolt = 0;
   if(w > 0.01 && !reduceMotion){
-    nextBolt -= dt; if(nextBolt <= 0){ boltT = 0; nebulaMat.uniforms.uFlashP.value.set(rand()*2 - 1, rand()*2 - 1); boltAmp = 1.0 + rand()*0.5; nextBolt = 2.2 + rand()*3.2; }
-    boltT += dt; bolt = boltAmp*(Math.exp(-boltT*9) + 0.85*Math.exp(-Math.max(0, boltT - 0.36)*8)*(boltT > 0.36 ? 1 : 0));
+    nextBolt -= dt; if(nextBolt <= 0){ boltT = 0; nebulaMat.uniforms.uFlashP.value.set(rand()*2 - 1, rand()*2 - 1); boltAmp = 1.4 + rand()*0.7; nextBolt = 0.9 + rand()*1.9; }
+    boltT += dt; bolt = boltAmp*(Math.exp(-boltT*9) + 0.85*Math.exp(-Math.max(0, boltT - 0.36)*8)*(boltT > 0.36 ? 1 : 0) + 0.6*Math.exp(-Math.max(0, boltT - 0.62)*10)*(boltT > 0.62 ? 1 : 0));
   }
   gothMat.uniforms.uBolt.value = bolt*w; gothMat.uniforms.uTime.value = T; gothMat.uniforms.uW.value = w;
   if(!G._s0){                                  // the storm's place is fixed by where the page starts looking
     camera.getWorldDirection(_gF); _gR.crossVectors(_gF, camera.up).normalize(); _gU.crossVectors(_gR, _gF).normalize();
-    G._s0 = _gF.clone().multiplyScalar(0.9).addScaledVector(_gU, 0.2).addScaledVector(_gR, 0.3).normalize();
+    G._s0 = _gF.clone().multiplyScalar(0.9).addScaledVector(_gU, 0.42).addScaledVector(_gR, 0.22).normalize();   // high, looming over the universe
     const r = new THREE.Vector3().crossVectors(G._s0, new THREE.Vector3(0, 1, 0)).normalize(), u = new THREE.Vector3().crossVectors(r, G._s0).normalize();
     G._sN = u.multiplyScalar(Math.cos(0.55)).addScaledVector(r, Math.sin(0.55)).normalize();
     G._sA = new THREE.Vector3().crossVectors(G._sN, G._s0).normalize();
     nebulaMat.uniforms.uS0.value.copy(G._s0); nebulaMat.uniforms.uSN.value.copy(G._sN);
   }
   G._creep = w > 0.5 ? Math.min(1, (G._creep || 0) + dt/90) : Math.max(0, (G._creep || 0) - dt/20);
-  const near = clamp(0.12 + 0.6*nebulaMat.uniforms.uP.value + 0.28*G._creep, 0, 1);
+  const near = clamp(0.32 + 0.5*nebulaMat.uniforms.uP.value + 0.3*G._creep, 0, 1);
   G._fisT = w > 0.5 ? Math.min(1, (G._fisT || 0) + dt/200) : Math.max(0, (G._fisT || 0) - dt/30);
   { const fT = w*clamp(0.08 + 0.62*G._fisT + 0.3*nebulaMat.uniforms.uP.value, 0, 1);
     G._fis = (G._fis || 0) + (fT - (G._fis || 0))*Math.min(1, dt*(fT > (G._fis || 0) ? 0.08 : 1.5));
@@ -7376,7 +7461,7 @@ function updateGothic(dt, inW, P){
   for(const o of G._wreckPiv) o.piv.rotation.y += o.sp*dt;
   smokeMat.uniforms.uW.value = w; smokeMat.uniforms.uTime.value = T; smokeMat.uniforms.uBolt.value = bolt;
   G._smoke.forEach((s, i) => { s.quaternion.copy(camera.quaternion);
-    if(i < 3){ s.position.copy(G._s0).multiplyScalar(1900).addScaledVector(G._sA, (i - 1)*700 + Math.sin(T*0.02 + i)*80).addScaledVector(G._sN, (i - 1)*-120); s.scale.setScalar(1300 + i*200); } });
+    if(i < 3){ s.position.copy(G._s0).multiplyScalar(1900).addScaledVector(G._sA, (i - 1)*1000 + Math.sin(T*0.02 + i)*110).addScaledVector(G._sN, (i - 1)*-160); s.scale.setScalar(2100 + i*320); } });
   G._streamMat.uniforms.uScale.value = (H*renderer.getPixelRatio()*0.5)/Math.tan(camera.fov*D2R/2);
   for(const b of blasts){
     b.mesh.quaternion.copy(camera.quaternion);
@@ -8168,7 +8253,18 @@ function frame(now){
 
   // ── render ──
   if(G._deityPeek) Deity.peek();
-  renderer.setRenderTarget(rtMain); renderer.clear(); renderer.render(scene, camera);
+  { const fu0 = pFinal.m.uniforms;
+    const lensOn = canDT && (fu0.uBH.value > 0.001 || fu0.uGB.value > 0.001 || fu0.uGL.value > 0.001);
+    let split = 0;
+    if(lensOn){ camera.updateMatrixWorld(); tmpV.copy(bhW).applyMatrix4(camera.matrixWorldInverse); split = -tmpV.z - BH_R*2.2; }   // the hole's own neighbourhood still belongs to it
+    if(lensOn && split > camera.near*4 && split < camera.far*0.9){
+      const n0 = camera.near, f0 = camera.far;
+      camera.near = split; camera.updateProjectionMatrix();                       // everything at or beyond the hole: this gets bent
+      renderer.setRenderTarget(rtMain); renderer.clear(); renderer.render(scene, camera);
+      camera.near = n0; camera.far = split; camera.updateProjectionMatrix();      // everything in front of it: drawn straight
+      renderer.setRenderTarget(rtFront); renderer.clear(); renderer.render(scene, camera);
+      camera.far = f0; camera.updateProjectionMatrix(); fu0.uFront.value = 1;
+    } else { renderer.setRenderTarget(rtMain); renderer.clear(); renderer.render(scene, camera); fu0.uFront.value = 0; } }
   if(BLOOM){
     pBright.m.uniforms.tIn.value = rtMain.texture; renderer.setRenderTarget(rtA); renderer.render(pBright.s, postCam);
     const tw = 1/rtA.width, th = 1/rtA.height;
@@ -8191,7 +8287,7 @@ function frame(now){
   if((negK > 0.001 || seq.active) && bhDepth > BH_R*1.2){
     tmpV.copy(bhW).project(camera);
     fu.uBHc.value.set(tmpV.x*0.5 + 0.5, tmpV.y*0.5 + 0.5);
-    fu.uBHr.value = Math.max(1e-4, BH_R*Math.max(0, bhGrow))/(bhDepth*2*Math.tan(camera.fov*D2R/2));
+    fu.uBHr.value = Math.max(1e-4, BH_R*Math.max(0, bhGrow)*(1 + 0.9*(G._instabS || 0)))/(bhDepth*2*Math.tan(camera.fov*D2R/2));
     bhOn = bhGrow > 0.002 ? Math.max(negK, bhForce) : 0;
   }
   fu.uBH.value = bhOn;
@@ -8231,14 +8327,19 @@ function frame(now){
     for(const o of SPIKES) o.visible = bare; for(const o of pnList) o.visible = bare; for(const g of farGalaxies) g.mesh.visible = bare;
     galUniforms.uMinPx.value = 1.2*renderer.getPixelRatio()*(1 + 0.9*ffW);
     G.noBodies = !bare;
-    { const wG = styleW(3)*inW*(negOn ? 0 : 1);
+    { const wG = styleW(3)*inW*(negOn ? 0 : 1), gs = negOn ? 0 : (G._instabS || 0)*inW;
       if(wG > 0.5){ giant.visible = false; coreGlow.visible = false; }
+      if(gs > 0.4){ giant.visible = false; }                               // the star gives way to the hole
       tmpV.copy(bhW).applyMatrix4(camera.matrixWorldInverse); const gd = -tmpV.z;
-      if(wG > 0.01 && gd > 40){ tmpV.copy(bhW).project(camera);
+      // gothic keeps its crimson furnace; everywhere else the heart's hole burns gold and white
+      const gk = wG > 0.5 ? 1 : 0;
+      fu.uGBh.value.set(1.0, 0.78 + 0.14*(1 - gk), 0.5 + 0.3*(1 - gk)); fu.uGBw.value.set(0.95, 0.2 + 0.4*(1 - gk), 0.06 + 0.16*(1 - gk)); fu.uGBk.value.set(0.32 - 0.1*(1 - gk), 0.02 + 0.08*(1 - gk), 0.03 + 0.37*(1 - gk));
+      if((wG > 0.01 || gs > 0.001) && gd > 40){ tmpV.copy(bhW).project(camera);
         const rawR = 52/(gd*2*Math.tan(camera.fov*D2R/2)), near = 1 - smooth(0.045, 0.1, rawR);   // seen from far off only; it fades as you close in
-        fu.uGBc.value.set(tmpV.x*0.5 + 0.5, tmpV.y*0.5 + 0.5); fu.uGBr.value = rawR;
-        G._coreS = { x:(tmpV.x*0.5 + 0.5)*W, y:(-tmpV.y*0.5 + 0.5)*H, r:rawR*H, on:near > 0.3 };
-        fu.uGB.value = wG*near; }
+        const hitR = (18 + 70*gs)/(gd*2*Math.tan(camera.fov*D2R/2));
+        fu.uGBc.value.set(tmpV.x*0.5 + 0.5, tmpV.y*0.5 + 0.5); fu.uGBr.value = Math.max(wG > 0.01 ? rawR*(1 + 1.6*gs) : 0, hitR);
+        G._coreS = { x:(tmpV.x*0.5 + 0.5)*W, y:(-tmpV.y*0.5 + 0.5)*H, r:rawR*H, on:wG > 0.01 && near > 0.3 };
+        fu.uGB.value = Math.max(wG*near, Math.min(1, gs*1.6)); }
       else { fu.uGB.value = 0; G._coreS = { on:false }; } }
     galUniforms.uGain.value = 1.4*(1 - 0.45*ffW);
     fu.uRays.value = smooth(RB*1.3, RB*3, camO); }
@@ -8279,7 +8380,7 @@ try{ renderer.compile(scene, camera); }catch(e){}
 G.ok = true;
 G.start = () => { started = true; };
 G.isReduced = reduceMotion;
-G.debug = { corePx(){ tmpV.copy(BH_LOCAL).applyMatrix4(gal.matrixWorld).project(camera); return [(tmpV.x*0.5+0.5)*W, (-tmpV.y*0.5+0.5)*H]; }, ufoPx(){ return chase.on ? ufoScreen() : null; }, ufo(){ nextUFO = 0; }, instab(){ return instab; }, comet(){ spawnComet(); }, seqT(){ return seq.active ? seq.t : -1; }, setQ(q){ G.qTarget = q; qCur = q; qPrev = q; }, skipIntro(){ intro = 0; started = true; introStart = 0; }, bolt(){ nextBolt = 0; }, force(b, n){ G._force = b == null ? null : [b, n]; }, storm(){ if(!G._s0) return null; camera.getWorldDirection(tmpV); const d = tmpV.dot(G._s0); const v = G._s0.clone().multiplyScalar(5000).add(camera.position).project(camera); return { dot:+d.toFixed(3), px:[Math.round((v.x*0.5+0.5)*W), Math.round((-v.y*0.5+0.5)*H)], near:+nebulaMat.uniforms.uNear.value.toFixed(2), cam:tmpV.toArray().map(x=>+x.toFixed(2)) }; }, info(){ return { quality, stars:N_STARS, pr:renderer.getPixelRatio(), webgl2:WEBGL2, half:canHalf }; } };
+G.debug = { corePx(){ tmpV.copy(BH_LOCAL).applyMatrix4(gal.matrixWorld).project(camera); return [(tmpV.x*0.5+0.5)*W, (-tmpV.y*0.5+0.5)*H]; }, ufoPx(){ return chase.on ? ufoScreen() : null; }, ufo(){ nextUFO = 0; }, instab(){ return instab; }, poke(){ instabilityClick(); }, riftOn(){ return rift.on ? (rift.jumped ? 2 : 1) : 0; }, comet(){ spawnComet(); }, seqT(){ return seq.active ? seq.t : -1; }, setQ(q){ G.qTarget = q; qCur = q; qPrev = q; }, skipIntro(){ intro = 0; started = true; introStart = 0; }, bolt(){ nextBolt = 0; }, force(b, n){ G._force = b == null ? null : [b, n]; }, storm(){ if(!G._s0) return null; camera.getWorldDirection(tmpV); const d = tmpV.dot(G._s0); const v = G._s0.clone().multiplyScalar(5000).add(camera.position).project(camera); return { dot:+d.toFixed(3), px:[Math.round((v.x*0.5+0.5)*W), Math.round((-v.y*0.5+0.5)*H)], near:+nebulaMat.uniforms.uNear.value.toFixed(2), cam:tmpV.toArray().map(x=>+x.toFixed(2)) }; }, info(){ return { quality, stars:N_STARS, pr:renderer.getPixelRatio(), webgl2:WEBGL2, half:canHalf }; } };
 requestAnimationFrame(frame);
 })();
 </script>
@@ -8343,6 +8444,17 @@ function sprite(drawFn, w, h, glow){
   c._pad = pad; c._w = w; c._h = h;
   return c;
 }
+const TINTS = { gold:[[255,205,120],[255,170,60],[255,244,214]], pink:[[255,140,210],[255,70,175],[255,226,246]], blue:[[125,185,255],[70,130,255],[222,236,255]],
+  red:[[255,62,50],[225,18,18],[255,205,195]], teal:[[70,232,205],[20,200,185],[212,255,246]], neg:[[255,255,255],[255,255,255],[255,255,255]], paper:[[150,104,38],[190,140,60],[110,74,24]] };
+const rgb = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function spriteTint(drawFn, w, h, key){
+  const T = TINTS[key], c = document.createElement('canvas'), pad = 16;
+  c.width = Math.ceil((w + pad*2)*DPR); c.height = Math.ceil((h + pad*2)*DPR);
+  const x = c.getContext('2d'); x.scale(DPR, DPR); x.translate(pad, pad); x.lineCap = 'round'; x.lineJoin = 'round';
+  x.shadowColor = rgb(T[1], 1); x.shadowBlur = 10; x.strokeStyle = rgb(T[0], 0.9); x.fillStyle = rgb(T[0], 0.9); x.lineWidth = 1.6; drawFn(x);
+  x.shadowBlur = 3; x.strokeStyle = rgb(T[2], 1); x.fillStyle = rgb(T[2], 1); x.lineWidth = 0.9; drawFn(x);
+  c._pad = pad; return c;
+}
 function glyphSprites(ops, gh){
   const s = gh/3.2, w = s*2.2, h = gh;
   const f = x => drawOps(x, ops, s, w/2, h/2);
@@ -8352,20 +8464,20 @@ function glyphSprites(ops, gh){
 // ── seal: a circular sigil in three rotating layers
 function makeSeal(seed, R){
   const r = rng(seed), size = R*2;
-  const outerOps = [], glyphs = [];
+  const glyphs = [];
   const n = 28;
   for(let i=0;i<n;i++) glyphs.push(makeGlyph(r));
   const layer = (fn) => ({ base: sprite(fn, size, size, false), glow: sprite(fn, size, size, true) });
+  // the orbits and the glyphs are separate layers, so the lines can burn in the universe's colour while the glyphs stay faint
+  const outerLines = x => { x.beginPath(); x.arc(R, R, R*0.98, 0, Math.PI*2); x.stroke(); x.beginPath(); x.arc(R, R, R*0.80, 0, Math.PI*2); x.stroke(); };
   const outer = layer(x => {
-    x.beginPath(); x.arc(R, R, R*0.98, 0, Math.PI*2); x.stroke();
-    x.beginPath(); x.arc(R, R, R*0.80, 0, Math.PI*2); x.stroke();
     for(let i=0;i<n;i++){
       const a = i/n*Math.PI*2;
       x.save(); x.translate(R + Math.cos(a)*R*0.89, R + Math.sin(a)*R*0.89); x.rotate(a + Math.PI/2);
       drawOps(x, glyphs[i], R*0.028, 0, 0); x.restore();
     }
   });
-  const ring2 = layer(x => {
+  const ring2Lines = x => {
     x.beginPath(); x.arc(R, R, R*0.66, 0, Math.PI*2); x.stroke();
     const segs = 9;
     for(let i=0;i<segs;i++){
@@ -8375,15 +8487,17 @@ function makeSeal(seed, R){
       x.beginPath(); x.arc(R + Math.cos(am)*R*0.52, R + Math.sin(am)*R*0.52, R*0.022, 0, Math.PI*2); x.fill();
     }
     for(let i=0;i<72;i++){ const a = i/72*Math.PI*2, l = i % 6 ? 0.03 : 0.07; x.beginPath(); x.moveTo(R + Math.cos(a)*R*0.66, R + Math.sin(a)*R*0.66); x.lineTo(R + Math.cos(a)*R*(0.66+l), R + Math.sin(a)*R*(0.66+l)); x.stroke(); }
-  });
-  const core = layer(x => {
+  };
+  const coreLines = x => {
     const k = 7;
     x.beginPath(); x.arc(R, R, R*0.42, 0, Math.PI*2); x.stroke();
     x.beginPath(); x.arc(R, R, R*0.14, 0, Math.PI*2); x.stroke();
     x.beginPath(); x.arc(R, R, R*0.04, 0, Math.PI*2); x.fill();
     for(let i=0;i<k;i++){ const a = i/k*Math.PI*2 - Math.PI/2; x.beginPath(); x.moveTo(R + Math.cos(a)*R*0.14, R + Math.sin(a)*R*0.14); x.lineTo(R + Math.cos(a)*R*0.30, R + Math.sin(a)*R*0.30); x.stroke(); }
-  });
-  return { outer, ring2, core, R };
+  };
+  const lineFns = [outerLines, ring2Lines, coreLines], cache = {};
+  const lines = (k, key) => { const id = k + key; if(!cache[id]) cache[id] = spriteTint(lineFns[k], size, size, key); return cache[id]; };
+  return { outer, lines, R };
 }
 
 // ── layout
@@ -8462,20 +8576,29 @@ function frame(s){
     });
   }
 
-  // hero seal: three layers turning at different speeds, a wedge of light sweeping each
-  if(s.hero && s.hero.op > 0.01 && seal){
-    const R = seal.R, op = s.hero.op;
-    const layers = [[seal.outer, t*0.012, t*0.16], [seal.ring2, -t*0.02, -t*0.22 + 2], [seal.core, t*0.03, t*0.3 + 4]];
-    layers.forEach(([L, rot, sweep], k) => {
+  // hero seal: three layers of orbits turning at different speeds, a wedge of light sweeping each.
+  // The lines burn in the universe's colour; the glyphs on the outer ring stay faint.
+  if(false && s.hero && s.hero.op > 0.01 && seal){   // retired: the orbits now circle the universe itself, not the title
+    const R = seal.R, op = s.hero.op, cl = document.documentElement.classList;
+    const keys = cl.contains('neg') ? ['neg','neg','neg'] : cl.contains('uni-psychedelic') ? ['pink','blue','pink'] : cl.contains('uni-gothic') ? ['red','red','red'] : cl.contains('uni-firefly') ? ['teal','teal','teal'] : cl.contains('uni-paper') ? ['paper','paper','paper'] : ['gold','gold','gold'];
+    const neg = keys[0] === 'neg' || keys[0] === 'paper', boost = keys[0] === 'neg' ? 0.62 : keys[0] === 'paper' ? 0.5 : keys[0] === 'red' ? 0.42 : 0.26;
+    const spins = [[t*0.012, t*0.16], [-t*0.02, -t*0.22 + 2], [t*0.03, t*0.3 + 4]];
+    spins.forEach(([rot, sweep], k) => {
+      const Ls = seal.lines(k, keys[k]), pd = Ls._pad, pulse = 0.5 + 0.5*Math.pow(0.5 + 0.5*Math.sin(t*0.25 + k*2.1), 2);
       ctx.save(); ctx.translate(s.hero.x, s.hero.y); ctx.rotate(rot);
-      ctx.globalAlpha = 0.035*op; ctx.drawImage(L.base, -R - L.base._pad, -R - L.base._pad, L.base.width/DPR, L.base.height/DPR);
-      const pulse = 0.5 + 0.5*Math.pow(0.5 + 0.5*Math.sin(t*0.25 + k*2.1), 2);
+      ctx.globalCompositeOperation = neg ? 'source-over' : 'lighter';
+      ctx.globalAlpha = boost*op*(0.8 + 0.2*pulse);
+      ctx.drawImage(Ls, -R - pd, -R - pd, Ls.width/DPR, Ls.height/DPR);
       ctx.save(); ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0, 0, R*1.2, sweep - rot, sweep - rot + 0.9 + k*0.3); ctx.closePath(); ctx.clip();
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.07*op*pulse;
-      ctx.drawImage(L.glow, -R - L.glow._pad, -R - L.glow._pad, L.glow.width/DPR, L.glow.height/DPR);
+      ctx.globalAlpha = Math.min(1, 0.5 + boost*0.6)*op*pulse; ctx.drawImage(Ls, -R - pd, -R - pd, Ls.width/DPR, Ls.height/DPR);
       ctx.restore();
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.018*op*pulse;
-      ctx.drawImage(L.glow, -R - L.glow._pad, -R - L.glow._pad, L.glow.width/DPR, L.glow.height/DPR);
+      if(k === 0){   // the glyphs ride the outer orbit, faint as before
+        const L = seal.outer;
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.035*op; ctx.drawImage(L.base, -R - L.base._pad, -R - L.base._pad, L.base.width/DPR, L.base.height/DPR);
+        ctx.save(); ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0, 0, R*1.2, sweep - rot, sweep - rot + 0.9); ctx.closePath(); ctx.clip();
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.07*op*pulse; ctx.drawImage(L.glow, -R - L.glow._pad, -R - L.glow._pad, L.glow.width/DPR, L.glow.height/DPR);
+        ctx.restore();
+      }
       ctx.globalCompositeOperation = 'source-over';
       ctx.restore();
     });
@@ -8979,6 +9102,7 @@ const Snd = (function(){
     ctx = new AC();
     const out = ctx.createDynamicsCompressor(); out.threshold.value = -16; out.ratio.value = 4; out.knee.value = 12; out.attack.value = 0.02; out.release.value = 0.4;
     const master = ctx.createGain(); master.gain.value = 1.12; master.connect(out);
+    const gate = ctx.createGain(); gate.gain.value = amb ? 1 : 0; gate.connect(master);   // the ambience's own way out, shut when it's off
     const an = ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.6;
     out.connect(an); an.connect(ctx.destination);
     // hall: 6 s, and a shimmer send that only ever carries octave-up material
@@ -8986,10 +9110,10 @@ const Snd = (function(){
     const revIn = ctx.createGain(), revOut = ctx.createGain(); revOut.gain.value = 0.95;
     const revLP = ctx.createBiquadFilter(); revLP.type = 'lowpass'; revLP.frequency.value = 5200;
     const revHP = ctx.createBiquadFilter(); revHP.type = 'highpass'; revHP.frequency.value = 90;
-    revIn.connect(revHP); revHP.connect(rev); rev.connect(revLP); revLP.connect(revOut); revOut.connect(master);
+    revIn.connect(revHP); revHP.connect(rev); rev.connect(revLP); revLP.connect(revOut); revOut.connect(gate);
     const shimmer = ctx.createGain(); shimmer.gain.value = 0.5; shimmer.connect(revIn);
     const score = ctx.createGain(); score.gain.value = 0;
-    const dry = ctx.createGain(); dry.gain.value = 1; score.connect(dry); dry.connect(master); score.connect(revIn);
+    const dry = ctx.createGain(); dry.gain.value = 1; score.connect(dry); dry.connect(gate); score.connect(revIn);
     const ui = ctx.createGain(); ui.gain.value = 1; ui.connect(master);
     const brown = brownBuf();
     // pad bus: one warm filter that opens as the cue builds
@@ -9009,7 +9133,7 @@ const Snd = (function(){
     const hole = ctx.createGain(); hole.gain.value = 0; hole.connect(score);
     const tex = ctx.createBufferSource(); tex.buffer = brown; tex.loop = true; tex.start();
     const tlp = ctx.createBiquadFilter(); tlp.type = 'lowpass'; tlp.frequency.value = 200; tex.connect(tlp); tlp.connect(hole);
-    nodes = { an, ui, score, dry, revIn, revOut, shimmer, padBus, padLP, swellLP, pump, sub, subG, wbp, wg, hole, brown, data: new Uint8Array(an.fftSize) };
+    nodes = { an, ui, gate, score, dry, revIn, revOut, shimmer, padBus, padLP, swellLP, pump, sub, subG, wbp, wg, hole, brown, data: new Uint8Array(an.fftSize) };
     Object.assign(nodes, themeNodes(score, shimmer, revIn));
     subOsc = sub;
     setInterval(schedule, 25);
@@ -9596,6 +9720,7 @@ const Snd = (function(){
     amb = !amb;
     const t = ctx.currentTime; ctx.resume();
     nodes.score.gain.cancelScheduledValues(t); nodes.score.gain.setTargetAtTime(level(), t, amb ? 1.0 : 0.4);
+    nodes.gate.gain.cancelScheduledValues(t); nodes.gate.gain.setValueAtTime(nodes.gate.gain.value, t); nodes.gate.gain.setTargetAtTime(amb ? 1 : 0, t, amb ? 0.15 : 0.05);   // off: silent in a fraction of a second, no tail
     if(amb){ step = 0; lastChord = -1; nextT = t + 0.12; braam(t + 0.1, false); }
     setLabels();
     toast(amb ? 'Ambience on. Scroll and the music builds with you.' : 'Ambience off');
@@ -9709,10 +9834,19 @@ const Music = (function(){
   });
 
   function setState(s){
-    dock.dataset.state = s;
+    dock.dataset.state = s; if(s === 'open') openedAt = performance.now();
     btn.setAttribute('aria-expanded', s === 'open' ? 'true' : 'false');
     $('#dkMin').setAttribute('aria-label', s === 'mini' ? 'Expand player' : 'Shrink player');
   }
+  let openedAt = 0;
+  const fold = e => {
+    if(dock.dataset.state === 'closed' || performance.now() - openedAt < 600) return;
+    if(e && e.target && e.target.closest && e.target.closest('#dock')) return;   // scrolling inside the player itself doesn't count
+    setState('closed');
+  };
+  addEventListener('wheel', fold, { passive:true });
+  addEventListener('touchmove', fold, { passive:true });
+  addEventListener('keydown', e => { if(['PageDown','PageUp','ArrowDown','ArrowUp',' ','Home','End'].includes(e.key) && !(e.target.closest && e.target.closest('#dock, input, textarea, select'))) fold(e); });
   btn.addEventListener('click', () => {
     if(dock.dataset.state === 'open') setState(listIdx >= 0 ? 'mini' : 'closed'); else setState('open');
     if(isFile && listIdx < 0 && dock.dataset.state === 'open') note.textContent = BLOCKED;
